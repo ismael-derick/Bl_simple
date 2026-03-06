@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+
+<odoo>
+ 
+    <record id="action_report_delivery_simplified" model="ir.actions.report"> <!-- action imprimer natif de odoo-->
+        <field name="name">BL simple</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">Bl_simple.report_picking_simplified_with_var</field>
+        <field name="print_report_name">'BL simplifié - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+    </record>
+
+    <template id="report_saleorder_no_total" inherit_id="sale.report_saleorder_document" primary="True"> <!--heritage sur les rapport de commande et livraison-->
+        <xpath expr="//div[@name='so_total_summary']" position="replace"/>
+        <xpath expr="//td[@name='td_section_name']" position="replace"/>
+        <xpath expr="//td[@name='td_section_price']" position="replace"/>
+        <xpath expr="//tr/td[@name='td_note_name']" position="replace"/>
+        <xpath expr="//tr[@name='tr_section_group']" position="replace"/>
+    </template> 
+
+    <template id="report_picking_simplified_with_var" inherit_id="stock.report_delivery_document" primary="True"> 
+        <xpath expr="//t[@t-call='web.html_container']" position="replace"> 
+            <t t-call="web.html_container"> 
+                <t t-foreach="docs" t-as="o"> 
+                    <t> 
+                        <t t-set="doc" t-value="o.sale_id"/> 
+                        <div class="page"> 
+                            <t t-call="Bl_simple.report_saleorder_no_total"/> <!--appel du template personnel-->
+                        </div> 
+                    </t> 
+                </t> 
+            </t> 
+        </xpath> 
+    </template>
+</odoo>
